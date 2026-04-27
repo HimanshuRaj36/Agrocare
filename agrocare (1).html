@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgroCare — Cultivating Tomorrow</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-deep: #1a3a2a;
+    --green-mid: #2d5a3d;
+    --green-bright: #4a8c5c;
+    --green-light: #7dba8a;
+    --amber: #d4831a;
+    --amber-light: #f0b060;
+    --cream: #f5f0e8;
+    --cream-dark: #ede4d3;
+    --soil: #6b4226;
+    --white: #fdfaf5;
+    --text-dark: #1a2e1f;
+    --text-mid: #3d5e47;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--white);
+    color: var(--text-dark);
+    overflow-x: hidden;
+  }
+
+  /* ---- NOISE TEXTURE OVERLAY ---- */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* ---- NAVBAR ---- */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    padding: 1.2rem 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: all 0.4s ease;
+  }
+
+  nav.scrolled {
+    background: rgba(26, 58, 42, 0.97);
+    backdrop-filter: blur(12px);
+    padding: 0.8rem 5%;
+    box-shadow: 0 4px 30px rgba(0,0,0,0.2);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-decoration: none;
+  }
+
+  .logo-icon {
+    width: 42px;
+    height: 42px;
+    background: var(--amber);
+    border-radius: 50% 50% 50% 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    transform: rotate(-45deg);
+    transition: transform 0.4s ease;
+  }
+
+  .logo:hover .logo-icon { transform: rotate(0deg); }
+
+  .logo-icon span { transform: rotate(45deg); display: block; }
+
+  .logo-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: -0.02em;
+  }
+
+  .logo-text span { color: var(--amber-light); }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    text-decoration: none;
+    color: rgba(255,255,255,0.85);
+    font-size: 0.9rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    position: relative;
+    transition: color 0.3s;
+  }
+
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0;
+    width: 0; height: 2px;
+    background: var(--amber-light);
+    transition: width 0.3s ease;
+  }
+
+  .nav-links a:hover { color: var(--amber-light); }
+  .nav-links a:hover::after { width: 100%; }
+
+  .nav-cta {
+    background: var(--amber);
+    color: white !important;
+    padding: 0.55rem 1.4rem;
+    border-radius: 50px;
+    transition: background 0.3s, transform 0.2s !important;
+  }
+
+  .nav-cta:hover { background: var(--amber-light) !important; transform: translateY(-2px); }
+  .nav-cta::after { display: none !important; }
+
+  /* ---- HERO ---- */
+  #hero {
+    min-height: 100vh;
+    background: var(--green-deep);
+    position: relative;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 70% 50%, rgba(74, 140, 92, 0.25) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 20% 80%, rgba(212, 131, 26, 0.15) 0%, transparent 50%),
+      linear-gradient(160deg, #0d2219 0%, #1a3a2a 40%, #1f4830 100%);
+  }
+
+  .hero-circles {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .circle {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(125, 186, 138, 0.12);
+    animation: breathe 8s ease-in-out infinite;
+  }
+
+  .circle:nth-child(1) { width: 500px; height: 500px; right: -100px; top: -100px; animation-delay: 0s; }
+  .circle:nth-child(2) { width: 700px; height: 700px; right: -200px; top: -200px; animation-delay: 1.5s; }
+  .circle:nth-child(3) { width: 300px; height: 300px; left: 5%; bottom: 10%; animation-delay: 3s; border-color: rgba(212,131,26,0.1); }
+
+  @keyframes breathe {
+    0%, 100% { transform: scale(1); opacity: 0.6; }
+    50% { transform: scale(1.05); opacity: 1; }
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    padding: 0 5%;
+    max-width: 1200px;
+    margin: 0 auto;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+    padding-top: 80px;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(212, 131, 26, 0.15);
+    border: 1px solid rgba(212, 131, 26, 0.3);
+    color: var(--amber-light);
+    padding: 0.4rem 1rem;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.8s ease forwards;
+  }
+
+  .hero-badge::before { content: '✦'; font-size: 0.6rem; }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 5vw, 5.5rem);
+    font-weight: 900;
+    color: var(--white);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--green-light);
+  }
+
+  .hero-title .accent-line {
+    display: block;
+    color: var(--amber-light);
+    position: relative;
+  }
+
+  .hero-desc {
+    color: rgba(255,255,255,0.65);
+    font-size: 1.05rem;
+    line-height: 1.8;
+    max-width: 480px;
+    margin-bottom: 2.5rem;
+    animation: fadeUp 0.8s 0.4s ease both;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    animation: fadeUp 0.8s 0.6s ease both;
+  }
+
+  .btn-primary {
+    background: var(--amber);
+    color: white;
+    padding: 0.9rem 2rem;
+    border-radius: 50px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.3s;
+    box-shadow: 0 8px 30px rgba(212,131,26,0.4);
+  }
+
+  .btn-primary:hover {
+    background: #e8961f;
+    transform: translateY(-3px);
+    box-shadow: 0 12px 40px rgba(212,131,26,0.5);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: rgba(255,255,255,0.85);
+    padding: 0.9rem 2rem;
+    border-radius: 50px;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    border: 1px solid rgba(255,255,255,0.25);
+    transition: all 0.3s;
+  }
+
+  .btn-ghost:hover {
+    border-color: rgba(255,255,255,0.6);
+    color: white;
+    background: rgba(255,255,255,0.07);
+  }
+
+  /* Hero Visual */
+  .hero-visual {
+    position: relative;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+
+  .hero-card-main {
+    background: linear-gradient(135deg, rgba(45, 90, 61, 0.8), rgba(26, 58, 42, 0.9));
+    border: 1px solid rgba(125, 186, 138, 0.2);
+    border-radius: 24px;
+    padding: 2.5rem;
+    backdrop-filter: blur(20px);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-card-main::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(125,186,138,0.15) 0%, transparent 70%);
+  }
+
+  .weather-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 2rem;
+  }
+
+  .weather-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 0.3rem;
+  }
+
+  .weather-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    color: white;
+    font-weight: 700;
+  }
+
+  .weather-sub { font-size: 0.8rem; color: var(--green-light); }
+
+  .crop-progress-list { list-style: none; }
+
+  .crop-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+  }
+
+  .crop-item:last-child { border-bottom: none; }
+
+  .crop-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .crop-name { color: rgba(255,255,255,0.8); font-size: 0.9rem; flex: 1; }
+
+  .crop-bar-wrap {
+    flex: 2;
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+    height: 6px;
+    overflow: hidden;
+  }
+
+  .crop-bar {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 1.5s ease;
+  }
+
+  .crop-pct { color: rgba(255,255,255,0.6); font-size: 0.8rem; width: 35px; text-align: right; }
+
+  .hero-stats-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  .mini-stat {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 1rem;
+    text-align: center;
+  }
+
+  .mini-stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--amber-light);
+  }
+
+  .mini-stat-label { font-size: 0.72rem; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 0.2rem; }
+
+  /* Floating badge */
+  .float-badge {
+    position: absolute;
+    background: var(--amber);
+    color: white;
+    border-radius: 14px;
+    padding: 0.8rem 1.2rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    box-shadow: 0 8px 25px rgba(212,131,26,0.4);
+    animation: float 4s ease-in-out infinite;
+  }
+
+  .float-badge.top { top: -18px; right: 30px; }
+  .float-badge.bottom { bottom: -18px; left: 30px; background: var(--green-bright); box-shadow: 0 8px 25px rgba(74,140,92,0.4); }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ---- SECTION BASE ---- */
+  section { padding: 7rem 5%; }
+
+  .section-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--green-bright);
+    margin-bottom: 1rem;
+  }
+
+  .section-label::before {
+    content: '';
+    display: block;
+    width: 24px; height: 2px;
+    background: var(--green-bright);
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    font-weight: 900;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    color: var(--text-dark);
+    max-width: 560px;
+  }
+
+  .section-title em {
+    font-style: italic;
+    color: var(--green-bright);
+  }
+
+  /* ---- MARQUEE ---- */
+  .marquee-wrap {
+    background: var(--green-deep);
+    padding: 1.2rem 0;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .marquee-track {
+    display: flex;
+    gap: 3rem;
+    animation: marquee 20s linear infinite;
+    white-space: nowrap;
+  }
+
+  .marquee-item {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    color: rgba(255,255,255,0.6);
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+
+  .marquee-item span { color: var(--amber-light); font-size: 1rem; }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* ---- SERVICES ---- */
+  #services { background: var(--cream); }
+
+  .services-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 3.5rem;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+  }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+
+  .service-card {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s ease;
+    cursor: pointer;
+    border: 1px solid transparent;
+  }
+
+  .service-card:hover {
+    transform: translateY(-8px);
+    border-color: var(--green-light);
+    box-shadow: 0 20px 50px rgba(45, 90, 61, 0.12);
+  }
+
+  .service-card.featured {
+    background: var(--green-deep);
+    color: white;
+    grid-row: span 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 350px;
+    background-image: 
+      radial-gradient(ellipse at top right, rgba(74,140,92,0.4), transparent 60%),
+      linear-gradient(160deg, #1a3a2a, #0d2219);
+  }
+
+  .service-icon {
+    width: 52px; height: 52px;
+    background: rgba(74,140,92,0.12);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 1.3rem;
+    transition: transform 0.3s;
+  }
+
+  .service-card:hover .service-icon { transform: scale(1.1) rotate(5deg); }
+  .service-card.featured .service-icon { background: rgba(255,255,255,0.1); }
+
+  .service-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 0.6rem;
+    color: var(--text-dark);
+  }
+
+  .service-card.featured .service-title { color: white; font-size: 1.6rem; }
+
+  .service-desc {
+    font-size: 0.88rem;
+    color: var(--text-mid);
+    line-height: 1.7;
+  }
+
+  .service-card.featured .service-desc { color: rgba(255,255,255,0.65); margin-bottom: 1.5rem; }
+
+  .service-tag {
+    display: inline-block;
+    background: rgba(74,140,92,0.1);
+    color: var(--green-bright);
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    margin-top: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .service-card.featured .service-tag { background: rgba(212,131,26,0.2); color: var(--amber-light); }
+
+  /* ---- ABOUT ---- */
+  #about {
+    background: var(--white);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+    padding: 7rem 5%;
+  }
+
+  .about-visual {
+    position: relative;
+  }
+
+  .about-img-main {
+    width: 100%;
+    aspect-ratio: 4/3;
+    background: linear-gradient(135deg, var(--green-mid), var(--green-deep));
+    border-radius: 24px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .field-illustration {
+    width: 100%;
+    height: 100%;
+    position: relative;
+  }
+
+  .about-badge-float {
+    position: absolute;
+    bottom: -20px;
+    right: -20px;
+    background: var(--amber);
+    border-radius: 20px;
+    padding: 1.2rem 1.5rem;
+    color: white;
+    box-shadow: 0 10px 30px rgba(212,131,26,0.35);
+  }
+
+  .about-badge-float .num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  .about-badge-float .lbl { font-size: 0.78rem; opacity: 0.85; margin-top: 0.2rem; }
+
+  .about-text .section-title { max-width: 100%; margin-bottom: 1.5rem; }
+
+  .about-text p {
+    color: var(--text-mid);
+    line-height: 1.8;
+    margin-bottom: 1.2rem;
+    font-size: 0.95rem;
+  }
+
+  .about-features {
+    list-style: none;
+    margin: 1.5rem 0 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .about-features li {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-size: 0.9rem;
+    color: var(--text-dark);
+    font-weight: 500;
+  }
+
+  .about-features li::before {
+    content: '✓';
+    width: 24px; height: 24px;
+    background: rgba(74,140,92,0.12);
+    color: var(--green-bright);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  /* ---- CROPS ---- */
+  #crops { background: var(--cream); }
+
+  .crops-header { text-align: center; margin-bottom: 3.5rem; }
+  .crops-header .section-label { justify-content: center; }
+  .crops-header .section-title { margin: 0 auto; text-align: center; }
+
+  .crops-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.2rem;
+  }
+
+  .crop-card {
+    background: var(--white);
+    border-radius: 18px;
+    overflow: hidden;
+    transition: all 0.4s;
+    cursor: pointer;
+  }
+
+  .crop-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+  }
+
+  .crop-img {
+    height: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .crop-body { padding: 1.2rem; }
+
+  .crop-body h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+  }
+
+  .crop-body p { font-size: 0.8rem; color: var(--text-mid); line-height: 1.6; margin-bottom: 0.8rem; }
+
+  .crop-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: var(--text-mid);
+  }
+
+  .crop-meta strong { color: var(--green-bright); }
+
+  /* ---- STATS ---- */
+  #stats {
+    background: var(--green-deep);
+    padding: 5rem 5%;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #stats::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 60% 80% at 50% 50%, rgba(74,140,92,0.15), transparent 70%);
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .stat-item {
+    text-align: center;
+    padding: 2rem;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    background: rgba(255,255,255,0.03);
+    transition: all 0.3s;
+  }
+
+  .stat-item:hover {
+    background: rgba(255,255,255,0.06);
+    border-color: rgba(125,186,138,0.3);
+    transform: translateY(-4px);
+  }
+
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    font-weight: 900;
+    color: var(--amber-light);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+
+  .stat-label {
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.55);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* ---- TESTIMONIALS ---- */
+  #testimonials { background: var(--white); }
+
+  .testi-header { margin-bottom: 3rem; }
+
+  .testi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+
+  .testi-card {
+    background: var(--cream);
+    border-radius: 20px;
+    padding: 2rem;
+    position: relative;
+    transition: all 0.3s;
+  }
+
+  .testi-card:hover { transform: translateY(-5px); box-shadow: 0 15px 40px rgba(0,0,0,0.08); }
+
+  .testi-card::before {
+    content: '"';
+    font-family: 'Playfair Display', serif;
+    font-size: 6rem;
+    color: var(--green-light);
+    opacity: 0.3;
+    position: absolute;
+    top: -10px; left: 20px;
+    line-height: 1;
+  }
+
+  .testi-text {
+    font-size: 0.92rem;
+    line-height: 1.8;
+    color: var(--text-mid);
+    margin-bottom: 1.5rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .testi-author {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+  .testi-avatar {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: white;
+    flex-shrink: 0;
+  }
+
+  .testi-name { font-weight: 600; font-size: 0.9rem; color: var(--text-dark); }
+  .testi-role { font-size: 0.78rem; color: var(--text-mid); }
+
+  .stars { color: var(--amber); font-size: 0.85rem; margin-bottom: 0.8rem; }
+
+  /* ---- CONTACT ---- */
+  #contact {
+    background: var(--green-deep);
+    padding: 7rem 5%;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #contact::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 50% 70% at 80% 50%, rgba(74,140,92,0.2), transparent 60%),
+      radial-gradient(ellipse 40% 50% at 10% 80%, rgba(212,131,26,0.12), transparent 50%);
+  }
+
+  .contact-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .contact-text .section-title { color: white; max-width: 100%; margin-bottom: 1.2rem; }
+  .contact-text p { color: rgba(255,255,255,0.6); line-height: 1.8; font-size: 0.95rem; margin-bottom: 2rem; }
+
+  .contact-info-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .contact-info-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    color: rgba(255,255,255,0.75);
+    font-size: 0.9rem;
+  }
+
+  .contact-info-list .icon {
+    width: 36px; height: 36px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+  }
+
+  .contact-form {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 24px;
+    padding: 2.5rem;
+    backdrop-filter: blur(10px);
+  }
+
+  .form-group { margin-bottom: 1.2rem; }
+
+  .form-group label {
+    display: block;
+    color: rgba(255,255,255,0.7);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.5rem;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    transition: all 0.3s;
+    outline: none;
+  }
+
+  .form-group textarea { height: 110px; resize: none; }
+
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    border-color: var(--green-light);
+    background: rgba(125,186,138,0.08);
+  }
+
+  .form-group input::placeholder,
+  .form-group textarea::placeholder { color: rgba(255,255,255,0.3); }
+
+  .form-group select option { background: var(--green-deep); }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+  /* ---- FOOTER ---- */
+  footer {
+    background: #0d1f16;
+    padding: 4rem 5% 2rem;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 3rem;
+    margin-bottom: 3rem;
+  }
+
+  .footer-brand .logo-text { font-size: 1.3rem; }
+
+  .footer-desc {
+    color: rgba(255,255,255,0.45);
+    font-size: 0.85rem;
+    line-height: 1.8;
+    margin-top: 1rem;
+    max-width: 280px;
+  }
+
+  .footer-col h4 {
+    color: rgba(255,255,255,0.8);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 1.2rem;
+  }
+
+  .footer-col ul { list-style: none; }
+  .footer-col ul li { margin-bottom: 0.6rem; }
+
+  .footer-col ul a {
+    color: rgba(255,255,255,0.45);
+    text-decoration: none;
+    font-size: 0.85rem;
+    transition: color 0.2s;
+  }
+
+  .footer-col ul a:hover { color: var(--green-light); }
+
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.07);
+    padding-top: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .footer-bottom p { color: rgba(255,255,255,0.3); font-size: 0.82rem; }
+
+  .social-links {
+    display: flex;
+    gap: 0.8rem;
+  }
+
+  .social-links a {
+    width: 36px; height: 36px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255,255,255,0.5);
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: all 0.3s;
+  }
+
+  .social-links a:hover {
+    background: var(--green-bright);
+    color: white;
+  }
+
+  /* Scroll reveal */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Mobile hamburger placeholder */
+  .hamburger { display: none; }
+
+  @media (max-width: 900px) {
+    .hero-content { grid-template-columns: 1fr; padding-top: 100px; }
+    .hero-visual { display: none; }
+    .services-grid { grid-template-columns: 1fr 1fr; }
+    .service-card.featured { grid-row: span 1; }
+    #about { grid-template-columns: 1fr; }
+    .crops-grid { grid-template-columns: 1fr 1fr; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .testi-grid { grid-template-columns: 1fr 1fr; }
+    .contact-inner { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .nav-links { display: none; }
+    .hamburger { display: block; }
+  }
+
+  @media (max-width: 600px) {
+    section { padding: 4rem 4%; }
+    .services-grid { grid-template-columns: 1fr; }
+    .crops-grid { grid-template-columns: 1fr 1fr; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .testi-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <a href="#" class="logo">
+    <div class="logo-icon"><span>🌿</span></div>
+    <div class="logo-text">Agro<span>Care</span></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#crops">Crops</a></li>
+    <li><a href="#testimonials">Stories</a></li>
+    <li><a href="#contact" class="nav-cta">Get Started</a></li>
+  </ul>
+  <div class="hamburger" style="cursor:pointer;color:white;font-size:1.4rem;">☰</div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-circles">
+    <div class="circle"></div>
+    <div class="circle"></div>
+    <div class="circle"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-left">
+      <div class="hero-badge">Precision Agriculture Platform</div>
+      <h1 class="hero-title">
+        Grow Smarter,<br>
+        <em>Harvest</em><br>
+        <span class="accent-line">Better.</span>
+      </h1>
+      <p class="hero-desc">AgroCare empowers farmers with cutting-edge technology, real-time insights, and expert agronomy support — turning every acre into its best harvest.</p>
+      <div class="hero-actions">
+        <a href="#services" class="btn-primary">Explore Services →</a>
+        <a href="#about" class="btn-ghost">Our Story</a>
+      </div>
+    </div>
+
+    <!-- Dashboard Card -->
+    <div class="hero-visual">
+      <div class="hero-card-main">
+        <div class="float-badge top">🌤️ &nbsp;Ideal Growing Conditions</div>
+        <div class="weather-row">
+          <div>
+            <div class="weather-label">Soil Moisture</div>
+            <div class="weather-val">72<small>%</small></div>
+            <div class="weather-sub">✓ Optimal Range</div>
+          </div>
+          <div>
+            <div class="weather-label">Temperature</div>
+            <div class="weather-val">24°</div>
+            <div class="weather-sub">🌡️ Perfect for sowing</div>
+          </div>
+        </div>
+
+        <div class="weather-label" style="margin-bottom:0.8rem;">Crop Health Monitor</div>
+        <ul class="crop-progress-list">
+          <li class="crop-item">
+            <div class="crop-dot" style="background:#7dba8a;"></div>
+            <span class="crop-name">Wheat</span>
+            <div class="crop-bar-wrap"><div class="crop-bar" style="width:85%;background:#7dba8a;"></div></div>
+            <span class="crop-pct">85%</span>
+          </li>
+          <li class="crop-item">
+            <div class="crop-dot" style="background:#f0b060;"></div>
+            <span class="crop-name">Rice</span>
+            <div class="crop-bar-wrap"><div class="crop-bar" style="width:72%;background:#f0b060;"></div></div>
+            <span class="crop-pct">72%</span>
+          </li>
+          <li class="crop-item">
+            <div class="crop-dot" style="background:#4a8c5c;"></div>
+            <span class="crop-name">Soybean</span>
+            <div class="crop-bar-wrap"><div class="crop-bar" style="width:91%;background:#4a8c5c;"></div></div>
+            <span class="crop-pct">91%</span>
+          </li>
+        </ul>
+
+        <div class="hero-stats-row">
+          <div class="mini-stat">
+            <div class="mini-stat-num">4.2x</div>
+            <div class="mini-stat-label">Yield Increase</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-stat-num">–38%</div>
+            <div class="mini-stat-label">Water Usage</div>
+          </div>
+        </div>
+        <div class="float-badge bottom">🌱 &nbsp;120 Farms Online</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <div class="marquee-item"><span>🌾</span> Precision Farming</div>
+    <div class="marquee-item"><span>💧</span> Smart Irrigation</div>
+    <div class="marquee-item"><span>🛰️</span> Satellite Monitoring</div>
+    <div class="marquee-item"><span>🐛</span> Pest Detection AI</div>
+    <div class="marquee-item"><span>🌱</span> Soil Analysis</div>
+    <div class="marquee-item"><span>☀️</span> Weather Forecasting</div>
+    <div class="marquee-item"><span>📊</span> Yield Analytics</div>
+    <div class="marquee-item"><span>🚜</span> Equipment Tracking</div>
+    <div class="marquee-item"><span>🌾</span> Precision Farming</div>
+    <div class="marquee-item"><span>💧</span> Smart Irrigation</div>
+    <div class="marquee-item"><span>🛰️</span> Satellite Monitoring</div>
+    <div class="marquee-item"><span>🐛</span> Pest Detection AI</div>
+    <div class="marquee-item"><span>🌱</span> Soil Analysis</div>
+    <div class="marquee-item"><span>☀️</span> Weather Forecasting</div>
+    <div class="marquee-item"><span>📊</span> Yield Analytics</div>
+    <div class="marquee-item"><span>🚜</span> Equipment Tracking</div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="services-header reveal">
+    <div>
+      <div class="section-label">What We Offer</div>
+      <h2 class="section-title">Agriculture <em>reimagined</em> for the modern farmer</h2>
+    </div>
+    <a href="#contact" class="btn-primary" style="background:var(--green-bright);box-shadow:none;">View All Services →</a>
+  </div>
+
+  <div class="services-grid">
+    <div class="service-card featured reveal">
+      <div style="flex:1;display:flex;align-items:center;justify-content:center;font-size:5rem;padding-bottom:1rem;">🛰️</div>
+      <div class="service-icon">📡</div>
+      <div class="service-title">Satellite Crop Monitoring</div>
+      <p class="service-desc">Track your field's health from space with weekly multispectral imagery. Detect stress, disease, and nutrient deficiencies before they become costly problems.</p>
+      <span class="service-tag">AI-Powered</span>
+    </div>
+
+    <div class="service-card reveal">
+      <div class="service-icon">💧</div>
+      <div class="service-title">Smart Irrigation</div>
+      <p class="service-desc">IoT sensors + AI scheduling cut water use by up to 40% while keeping crops perfectly hydrated.</p>
+      <span class="service-tag">IoT Enabled</span>
+    </div>
+
+    <div class="service-card reveal">
+      <div class="service-icon">🌱</div>
+      <div class="service-title">Soil Health Analysis</div>
+      <p class="service-desc">Lab-grade soil testing with personalised fertiliser recommendations for maximum yield.</p>
+      <span class="service-tag">Lab Tested</span>
+    </div>
+
+    <div class="service-card reveal">
+      <div class="service-icon">🐛</div>
+      <div class="service-title">Pest & Disease AI</div>
+      <p class="service-desc">Snap a photo. Get instant identification and treatment plans for 200+ pests and diseases.</p>
+      <span class="service-tag">Computer Vision</span>
+    </div>
+
+    <div class="service-card reveal">
+      <div class="service-icon">☀️</div>
+      <div class="service-title">Hyper-local Weather</div>
+      <p class="service-desc">Field-level 14-day forecasts with frost alerts, rainfall predictions, and harvest windows.</p>
+      <span class="service-tag">Real-time Data</span>
+    </div>
+
+    <div class="service-card reveal">
+      <div class="service-icon">📊</div>
+      <div class="service-title">Yield Analytics</div>
+      <p class="service-desc">Predictive yield modelling and historical trend analysis to plan and optimise every season.</p>
+      <span class="service-tag">Predictive</span>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-visual reveal">
+    <div class="about-img-main">
+      <svg class="field-illustration" viewBox="0 0 500 380" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1a3a2a"/>
+            <stop offset="100%" stop-color="#2d5a3d"/>
+          </linearGradient>
+          <linearGradient id="fieldGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#4a8c5c"/>
+            <stop offset="100%" stop-color="#2d5a3d"/>
+          </linearGradient>
+        </defs>
+        <!-- Sky -->
+        <rect width="500" height="380" fill="url(#skyGrad)"/>
+        <!-- Sun -->
+        <circle cx="420" cy="80" r="45" fill="rgba(240,176,96,0.2)"/>
+        <circle cx="420" cy="80" r="28" fill="rgba(240,176,96,0.4)"/>
+        <circle cx="420" cy="80" r="18" fill="#f0b060"/>
+        <!-- Hills -->
+        <ellipse cx="250" cy="300" rx="320" ry="100" fill="url(#fieldGrad)"/>
+        <!-- Crop rows -->
+        <g fill="none" stroke="rgba(125,186,138,0.6)" stroke-width="1.5">
+          <path d="M 60 260 Q 80 240 100 260"/>
+          <path d="M 100 260 Q 120 240 140 260"/>
+          <path d="M 140 260 Q 160 240 180 260"/>
+          <path d="M 180 260 Q 200 240 220 260"/>
+          <path d="M 220 260 Q 240 240 260 260"/>
+          <path d="M 260 260 Q 280 240 300 260"/>
+          <path d="M 300 260 Q 320 240 340 260"/>
+          <path d="M 340 260 Q 360 240 380 260"/>
+          <path d="M 380 260 Q 400 240 420 260"/>
+        </g>
+        <!-- Plants (wheat style) -->
+        <g fill="#7dba8a">
+          <rect x="78" y="220" width="3" height="35" rx="1"/>
+          <ellipse cx="79.5" cy="215" rx="7" ry="12"/>
+          <rect x="118" y="215" width="3" height="40" rx="1"/>
+          <ellipse cx="119.5" cy="210" rx="7" ry="12"/>
+          <rect x="158" y="220" width="3" height="35" rx="1"/>
+          <ellipse cx="159.5" cy="215" rx="7" ry="12"/>
+          <rect x="198" y="215" width="3" height="40" rx="1"/>
+          <ellipse cx="199.5" cy="210" rx="7" ry="12"/>
+          <rect x="238" y="220" width="3" height="35" rx="1"/>
+          <ellipse cx="239.5" cy="215" rx="7" ry="12"/>
+          <rect x="278" y="215" width="3" height="40" rx="1"/>
+          <ellipse cx="279.5" cy="210" rx="7" ry="12"/>
+          <rect x="318" y="220" width="3" height="35" rx="1"/>
+          <ellipse cx="319.5" cy="215" rx="7" ry="12"/>
+          <rect x="358" y="215" width="3" height="40" rx="1"/>
+          <ellipse cx="359.5" cy="210" rx="7" ry="12"/>
+          <rect x="398" y="220" width="3" height="35" rx="1"/>
+          <ellipse cx="399.5" cy="215" rx="7" ry="12"/>
+        </g>
+        <!-- Drone -->
+        <g transform="translate(200,120)">
+          <rect x="-20" y="-3" width="40" height="6" rx="3" fill="rgba(255,255,255,0.9)"/>
+          <circle cx="-18" cy="-3" r="5" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1.5"/>
+          <circle cx="18" cy="-3" r="5" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1.5"/>
+          <circle cx="0" cy="0" r="3" fill="#f0b060"/>
+          <!-- Drone beam -->
+          <line x1="0" y1="6" x2="-15" y2="60" stroke="rgba(240,176,96,0.3)" stroke-width="1" stroke-dasharray="3,3"/>
+          <line x1="0" y1="6" x2="15" y2="60" stroke="rgba(240,176,96,0.3)" stroke-width="1" stroke-dasharray="3,3"/>
+        </g>
+        <!-- Cloud -->
+        <g fill="rgba(255,255,255,0.12)">
+          <ellipse cx="120" cy="60" rx="40" ry="20"/>
+          <ellipse cx="150" cy="55" rx="30" ry="18"/>
+          <ellipse cx="90" cy="65" rx="25" ry="15"/>
+        </g>
+        <!-- Ground path -->
+        <path d="M 0 320 Q 250 290 500 320 L 500 380 L 0 380 Z" fill="rgba(26,58,42,0.8)"/>
+        <!-- Data overlay text -->
+        <rect x="20" y="20" width="130" height="60" rx="10" fill="rgba(0,0,0,0.4)"/>
+        <text x="30" y="42" font-family="monospace" font-size="10" fill="#7dba8a">NDVI: 0.82 ✓ Good</text>
+        <text x="30" y="57" font-family="monospace" font-size="10" fill="#f0b060">Moisture: 68%</text>
+        <text x="30" y="72" font-family="monospace" font-size="10" fill="rgba(255,255,255,0.6)">Field A — Wheat</text>
+      </svg>
+    </div>
+    <div class="about-badge-float">
+      <div class="num">15+</div>
+      <div class="lbl">Years of Excellence</div>
+    </div>
+  </div>
+
+  <div class="about-text reveal">
+    <div class="section-label">Who We Are</div>
+    <h2 class="section-title">Rooted in the field, driven by <em>science</em></h2>
+    <p>AgroCare was born from a simple belief: every farmer deserves access to the same technology that the world's largest agricultural corporations use. We combine deep agronomic expertise with cutting-edge AI to deliver actionable insights directly to your hands.</p>
+    <p>From smallholders with 2 acres to cooperatives managing thousands, our platform scales to serve every farm's unique needs.</p>
+    <ul class="about-features">
+      <li>AI-powered crop disease detection with 97% accuracy</li>
+      <li>Real-time IoT sensor integration (soil, weather, water)</li>
+      <li>Expert agronomist support available 24 / 7</li>
+      <li>Certified organic and sustainable farming protocols</li>
+      <li>Government subsidy & scheme advisory included</li>
+    </ul>
+    <a href="#contact" class="btn-primary" style="background:var(--green-bright);box-shadow:0 8px 30px rgba(74,140,92,0.3);">Partner With Us →</a>
+  </div>
+</section>
+
+<!-- CROPS -->
+<section id="crops">
+  <div class="crops-header reveal">
+    <div class="section-label">Crop Portfolio</div>
+    <h2 class="section-title">We support <em>every</em> crop you grow</h2>
+  </div>
+
+  <div class="crops-grid">
+    <div class="crop-card reveal">
+      <div class="crop-img" style="background:linear-gradient(135deg,#f5f0e8,#e8dcc8);">🌾</div>
+      <div class="crop-body">
+        <h3>Wheat</h3>
+        <p>Rabi & Kharif monitoring with nitrogen management and disease alerts.</p>
+        <div class="crop-meta"><span>Season: Rabi</span><span><strong>Avg Yield: +32%</strong></span></div>
+      </div>
+    </div>
+    <div class="crop-card reveal">
+      <div class="crop-img" style="background:linear-gradient(135deg,#e8f5e8,#c8e8c8);">🌿</div>
+      <div class="crop-body">
+        <h3>Rice</h3>
+        <p>Water management, paddy health tracking, and blast disease prevention.</p>
+        <div class="crop-meta"><span>Season: Kharif</span><span><strong>Avg Yield: +28%</strong></span></div>
+      </div>
+    </div>
+    <div class="crop-card reveal">
+      <div class="crop-img" style="background:linear-gradient(135deg,#fff8e8,#f5e8c8);">🌻</div>
+      <div class="crop-body">
+        <h3>Sunflower</h3>
+        <p>Pollinator tracking, oil content optimisation, and harvesting guidance.</p>
+        <div class="crop-meta"><span>Season: Kharif</span><span><strong>Avg Yield: +41%</strong></span></div>
+      </div>
+    </div>
+    <div class="crop-card reveal">
+      <div class="crop-img" style="background:linear-gradient(135deg,#f0ffe8,#d8f0c8);">🥦</div>
+      <div class="crop-body">
+        <h3>Vegetables</h3>
+        <p>Short-cycle crop planning with market timing and pest calendars.</p>
+        <div class="crop-meta"><span>Season: Year-round</span><span><strong>Avg Yield: +55%</strong></span></div>
+      </div>
+    </div>
+    <div class="crop-card reveal">
+      <div class="crop-img" style="background:linear-gradient(135deg,#f8e8ff,#e8c8f8);">🫘</div>
+      <div class="crop-body">
+        <h3>Pulses</h3>
+        <p>Nitrogen fixation tracking, pod formation monitoring, and drying alerts.</p>
+        <div class="crop-meta"><span>Season: Rabi</span><span><strong>Avg Yield: +38%</strong></span></div>
+      </div>
+    </div>
+    <div class="crop-card reveal">
+      <div class="crop-img" style="background:linear-gradient(135deg,#e8f0ff,#c8d8f8);">🍋</div>
+      <div class="crop-body">
+        <h3>Citrus & Fruits</h3>
+        <p>Orchard mapping, flowering stage tracking, and frost protection alerts.</p>
+        <div class="crop-meta"><span>Season: Perennial</span><span><strong>Avg Yield: +22%</strong></span></div>
+      </div>
+    </div>
+    <div class="crop-card reveal">
+      <div class="crop-img" style="background:linear-gradient(135deg,#fff0e8,#f8d8c8);">🌶️</div>
+      <div class="crop-body">
+        <h3>Spices</h3>
+        <p>Micro-climate management, drying optimisation, and quality grading.</p>
+        <div class="crop-meta"><span>Season: Kharif</span><span><strong>Avg Yield: +47%</strong></span></div>
+      </div>
+    </div>
+    <div class="crop-card reveal">
+      <div class="crop-img" style="background:linear-gradient(135deg,#e8fff8,#c8f0e8);">🌿</div>
+      <div class="crop-body">
+        <h3>Cotton</h3>
+        <p>Bollworm alerts, defoliation timing, and ginning outturn prediction.</p>
+        <div class="crop-meta"><span>Season: Kharif</span><span><strong>Avg Yield: +36%</strong></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section id="stats">
+  <div class="stats-grid">
+    <div class="stat-item reveal">
+      <div class="stat-num" data-target="50000">50K+</div>
+      <div class="stat-label">Farmers Served</div>
+    </div>
+    <div class="stat-item reveal">
+      <div class="stat-num">2.4M</div>
+      <div class="stat-label">Acres Monitored</div>
+    </div>
+    <div class="stat-item reveal">
+      <div class="stat-num">97%</div>
+      <div class="stat-label">Disease Detection Accuracy</div>
+    </div>
+    <div class="stat-item reveal">
+      <div class="stat-num">₹840Cr</div>
+      <div class="stat-label">Farmer Income Increased</div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="testi-header reveal">
+    <div class="section-label">Farmer Stories</div>
+    <h2 class="section-title">Real farms, <em>real results</em></h2>
+  </div>
+
+  <div class="testi-grid">
+    <div class="testi-card reveal">
+      <div class="stars">★★★★★</div>
+      <p class="testi-text">AgroCare's soil analysis completely changed how I think about fertiliser. I cut my input costs by 30% and got a better harvest than ever. The app is simple enough that I use it daily.</p>
+      <div class="testi-author">
+        <div class="testi-avatar" style="background:var(--green-bright);">R</div>
+        <div>
+          <div class="testi-name">Ramesh Patel</div>
+          <div class="testi-role">Wheat Farmer, Madhya Pradesh</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="testi-card reveal">
+      <div class="stars">★★★★★</div>
+      <p class="testi-text">The pest detection AI caught an early stem borer infestation on my rice crop. Before AgroCare, I would have lost 40% of my yield. Now I act fast and save the crop every time.</p>
+      <div class="testi-author">
+        <div class="testi-avatar" style="background:var(--amber);">S</div>
+        <div>
+          <div class="testi-name">Sunita Devi</div>
+          <div class="testi-role">Rice Farmer, Bihar</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="testi-card reveal">
+      <div class="stars">★★★★★</div>
+      <p class="testi-text">Smart irrigation saved our farm during the drought last year. We used 35% less water and still produced a record cotton harvest. This technology is a game-changer for our region.</p>
+      <div class="testi-author">
+        <div class="testi-avatar" style="background:var(--soil);">A</div>
+        <div>
+          <div class="testi-name">Arjun Reddy</div>
+          <div class="testi-role">Cotton Farmer, Telangana</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-inner">
+    <div class="contact-text reveal">
+      <div class="section-label" style="color:var(--green-light);">Get In Touch</div>
+      <h2 class="section-title">Ready to transform your farm?</h2>
+      <p>Talk to our agronomy team today. Whether you manage 2 acres or 2000, we have a plan built for you.</p>
+      <ul class="contact-info-list">
+        <li><span class="icon">📞</span> +91 1800-AGROCARE (Toll Free)</li>
+        <li><span class="icon">✉️</span> hello@agrocare.in</li>
+        <li><span class="icon">📍</span> New Delhi, Mumbai, Hyderabad, Pune</li>
+        <li><span class="icon">🕐</span> Mon – Sat: 7 AM – 8 PM IST</li>
+      </ul>
+    </div>
+
+    <div class="contact-form reveal">
+      <div class="form-row">
+        <div class="form-group">
+          <label>First Name</label>
+          <input type="text" placeholder="Ramesh">
+        </div>
+        <div class="form-group">
+          <label>Last Name</label>
+          <input type="text" placeholder="Patel">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Phone / WhatsApp</label>
+        <input type="tel" placeholder="+91 98765 43210">
+      </div>
+      <div class="form-group">
+        <label>Primary Crop</label>
+        <select>
+          <option value="">Select your main crop</option>
+          <option>Wheat</option>
+          <option>Rice / Paddy</option>
+          <option>Cotton</option>
+          <option>Sugarcane</option>
+          <option>Vegetables</option>
+          <option>Fruits & Orchards</option>
+          <option>Pulses</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Message (optional)</label>
+        <textarea placeholder="Tell us about your farm and what challenges you face…"></textarea>
+      </div>
+      <button onclick="handleSubmit(this)" class="btn-primary" style="width:100%;justify-content:center;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;">
+        Send Message 🌱
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="#" class="logo" style="display:inline-flex;">
+        <div class="logo-icon"><span>🌿</span></div>
+        <div class="logo-text">Agro<span>Care</span></div>
+      </a>
+      <p class="footer-desc">Empowering India's farmers with intelligent agronomy solutions since 2009. Technology that understands the soil.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Services</h4>
+      <ul>
+        <li><a href="#">Crop Monitoring</a></li>
+        <li><a href="#">Smart Irrigation</a></li>
+        <li><a href="#">Soil Testing</a></li>
+        <li><a href="#">Pest Detection</a></li>
+        <li><a href="#">Weather Alerts</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Our Team</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Press</a></li>
+        <li><a href="#">Blog</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Resources</h4>
+      <ul>
+        <li><a href="#">Farming Guides</a></li>
+        <li><a href="#">Crop Calendar</a></li>
+        <li><a href="#">Govt. Schemes</a></li>
+        <li><a href="#">Market Prices</a></li>
+        <li><a href="#">Support</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p>© 2026 AgroCare Technologies Pvt. Ltd. — All rights reserved.</p>
+    <div class="social-links">
+      <a href="#">f</a>
+      <a href="#">in</a>
+      <a href="#">🐦</a>
+      <a href="#">▶</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Navbar scroll effect
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 50);
+  });
+  navbar.classList.add('scrolled'); // Default glass style
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+        }, 100 * (Array.from(entry.target.parentElement?.children || []).indexOf(entry.target) % 4));
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  reveals.forEach(el => observer.observe(el));
+
+  // Form submit
+  function handleSubmit(btn) {
+    btn.textContent = '✓ Message Sent! We\'ll call you soon.';
+    btn.style.background = 'var(--green-bright)';
+    btn.disabled = true;
+  }
+</script>
+</body>
+</html>

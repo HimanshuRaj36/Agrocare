@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgroCare — Sign In</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-deep:   #1a3a2a;
+    --green-mid:    #2d5a3d;
+    --green-bright: #4a8c5c;
+    --green-light:  #7dba8a;
+    --amber:        #d4831a;
+    --amber-light:  #f0b060;
+    --cream:        #f5f0e8;
+    --white:        #fdfaf5;
+    --text-dark:    #1a2e1f;
+    --text-mid:     #3d5e47;
+    --error:        #e05555;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--green-deep);
+    min-height: 100vh;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* ── NOISE ── */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 9999; opacity: 0.35;
+  }
+
+  /* ════════════════════════════
+     LEFT PANEL — illustrated
+  ════════════════════════════ */
+  .left-panel {
+    flex: 1.1;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 3rem;
+    background: linear-gradient(160deg, #0d2219 0%, #1a3a2a 50%, #1f4830 100%);
+  }
+
+  /* Animated gradient orbs */
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    animation: orbFloat 10s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .orb-1 { width: 420px; height: 420px; background: rgba(74,140,92,0.22); top: -80px; right: -80px; animation-delay: 0s; }
+  .orb-2 { width: 300px; height: 300px; background: rgba(212,131,26,0.14); bottom: 80px; left: -60px; animation-delay: 3s; }
+  .orb-3 { width: 200px; height: 200px; background: rgba(125,186,138,0.15); top: 40%; left: 30%; animation-delay: 6s; }
+
+  @keyframes orbFloat {
+    0%,100% { transform: translate(0,0) scale(1); }
+    33%      { transform: translate(20px,-25px) scale(1.06); }
+    66%      { transform: translate(-15px,20px) scale(0.96); }
+  }
+
+  /* Ring decorations */
+  .ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(125,186,138,0.1);
+    animation: ringPulse 7s ease-in-out infinite;
+  }
+  .ring-1 { width: 500px; height: 500px; top: -150px; right: -150px; animation-delay: 0s; }
+  .ring-2 { width: 700px; height: 700px; top: -250px; right: -250px; animation-delay: 2s; }
+
+  @keyframes ringPulse {
+    0%,100% { opacity: 0.5; transform: scale(1); }
+    50%      { opacity: 1;   transform: scale(1.04); }
+  }
+
+  /* Field SVG illustration */
+  .field-scene {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Floating stat cards */
+  .stat-cards {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .stat-pill {
+    position: absolute;
+    background: rgba(255,255,255,0.06);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 0.8rem 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    animation: pillFloat 5s ease-in-out infinite;
+    white-space: nowrap;
+  }
+
+  .stat-pill .emoji { font-size: 1.2rem; }
+  .stat-pill .pill-val { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; color: white; }
+  .stat-pill .pill-label { font-size: 0.72rem; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.08em; }
+
+  .stat-pill.a { top: 18%; left: 6%; animation-delay: 0s; }
+  .stat-pill.b { top: 35%; right: 5%; animation-delay: 1.8s; }
+  .stat-pill.c { bottom: 34%; left: 8%; animation-delay: 3.5s; }
+
+  @keyframes pillFloat {
+    0%,100% { transform: translateY(0); }
+    50%      { transform: translateY(-10px); }
+  }
+
+  /* Bottom copy */
+  .left-copy { position: relative; z-index: 2; }
+
+  .left-copy blockquote {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.3rem, 2.2vw, 1.9rem);
+    font-style: italic;
+    color: rgba(255,255,255,0.9);
+    line-height: 1.4;
+    margin-bottom: 1rem;
+    max-width: 420px;
+  }
+
+  .left-copy blockquote em { color: var(--amber-light); font-style: normal; }
+
+  .left-copy cite {
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    display: block;
+  }
+
+  /* ════════════════════════════
+     RIGHT PANEL — form
+  ════════════════════════════ */
+  .right-panel {
+    width: 480px;
+    flex-shrink: 0;
+    background: var(--white);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 3rem 3.5rem;
+    position: relative;
+    overflow-y: auto;
+    animation: slideIn 0.7s cubic-bezier(0.16,1,0.3,1) both;
+  }
+
+  @keyframes slideIn {
+    from { transform: translateX(60px); opacity: 0; }
+    to   { transform: translateX(0);    opacity: 1; }
+  }
+
+  /* Top wave shape */
+  .right-panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -40px;
+    width: 80px; height: 100%;
+    background: var(--white);
+    border-radius: 40px 0 0 40px;
+    z-index: 0;
+  }
+
+  .form-inner { position: relative; z-index: 1; }
+
+  /* Logo */
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-decoration: none;
+    margin-bottom: 2.8rem;
+  }
+
+  .logo-icon {
+    width: 40px; height: 40px;
+    background: var(--amber);
+    border-radius: 50% 50% 50% 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+    transform: rotate(-45deg);
+    transition: transform 0.4s ease;
+    flex-shrink: 0;
+  }
+  .logo:hover .logo-icon { transform: rotate(0deg); }
+  .logo-icon span { transform: rotate(45deg); display: block; }
+
+  .logo-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    letter-spacing: -0.02em;
+  }
+  .logo-text span { color: var(--green-bright); }
+
+  /* Headings */
+  .form-heading {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--text-dark);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin-bottom: 0.5rem;
+  }
+  .form-heading em { font-style: italic; color: var(--green-bright); }
+
+  .form-sub {
+    font-size: 0.88rem;
+    color: var(--text-mid);
+    margin-bottom: 2rem;
+  }
+
+  /* Tab switch */
+  .auth-tabs {
+    display: flex;
+    background: #f0ece4;
+    border-radius: 50px;
+    padding: 4px;
+    margin-bottom: 2rem;
+    position: relative;
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 0.6rem;
+    border: none;
+    background: transparent;
+    border-radius: 50px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-mid);
+    cursor: pointer;
+    position: relative;
+    z-index: 1;
+    transition: color 0.3s;
+  }
+
+  .tab-btn.active { color: var(--text-dark); }
+
+  .tab-indicator {
+    position: absolute;
+    top: 4px; left: 4px;
+    width: calc(50% - 4px);
+    height: calc(100% - 8px);
+    background: white;
+    border-radius: 50px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    transition: transform 0.35s cubic-bezier(0.16,1,0.3,1);
+  }
+
+  .auth-tabs.signup-active .tab-indicator { transform: translateX(100%); }
+
+  /* Form groups */
+  .form-group {
+    margin-bottom: 1.1rem;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--text-mid);
+    margin-bottom: 0.45rem;
+  }
+
+  .input-wrap {
+    position: relative;
+  }
+
+  .input-wrap .input-icon {
+    position: absolute;
+    left: 1rem; top: 50%;
+    transform: translateY(-50%);
+    font-size: 1rem;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.55;
+  }
+
+  .input-wrap input,
+  .input-wrap select {
+    width: 100%;
+    padding: 0.78rem 1rem 0.78rem 2.8rem;
+    border: 1.5px solid #e0d8cc;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    color: var(--text-dark);
+    background: var(--white);
+    outline: none;
+    transition: all 0.3s;
+  }
+
+  .input-wrap input:focus,
+  .input-wrap select:focus {
+    border-color: var(--green-bright);
+    background: #f0faf3;
+    box-shadow: 0 0 0 4px rgba(74,140,92,0.1);
+  }
+
+  .input-wrap input.error {
+    border-color: var(--error);
+    background: #fff5f5;
+  }
+
+  .input-wrap input.success {
+    border-color: var(--green-bright);
+  }
+
+  /* Eye toggle */
+  .eye-toggle {
+    position: absolute;
+    right: 1rem; top: 50%;
+    transform: translateY(-50%);
+    background: none; border: none;
+    cursor: pointer; font-size: 1rem;
+    color: var(--text-mid);
+    padding: 0;
+    transition: color 0.2s;
+  }
+  .eye-toggle:hover { color: var(--green-bright); }
+
+  .field-hint {
+    font-size: 0.75rem;
+    color: var(--error);
+    margin-top: 0.3rem;
+    display: none;
+  }
+  .field-hint.show { display: block; }
+
+  /* Forgot */
+  .forgot-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: -0.5rem;
+    margin-bottom: 1rem;
+  }
+  .forgot-link {
+    font-size: 0.8rem;
+    color: var(--green-bright);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .forgot-link:hover { text-decoration: underline; }
+
+  /* Remember me */
+  .remember-row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .custom-check {
+    width: 18px; height: 18px;
+    border: 1.5px solid #ccc;
+    border-radius: 5px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    font-size: 0.7rem;
+    color: white;
+  }
+  .custom-check.checked {
+    background: var(--green-bright);
+    border-color: var(--green-bright);
+  }
+  .remember-label { font-size: 0.83rem; color: var(--text-mid); cursor: pointer; }
+
+  /* Submit btn */
+  .btn-submit {
+    width: 100%;
+    padding: 0.9rem;
+    background: var(--green-deep);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .btn-submit::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.6s ease;
+  }
+
+  .btn-submit:hover::before { transform: translateX(100%); }
+  .btn-submit:hover { background: var(--green-mid); transform: translateY(-2px); box-shadow: 0 8px 25px rgba(26,58,42,0.3); }
+  .btn-submit:active { transform: translateY(0); }
+
+  .btn-submit.loading {
+    pointer-events: none;
+    background: var(--green-mid);
+  }
+
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: none;
+  }
+  .btn-submit.loading .spinner { display: block; }
+  .btn-submit.loading .btn-text { display: none; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Divider */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 1.4rem 0;
+    color: #c4bbb0;
+    font-size: 0.78rem;
+  }
+  .divider::before,
+  .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #e8e0d4;
+  }
+
+  /* Social logins */
+  .social-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .social-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.7rem;
+    border: 1.5px solid #e0d8cc;
+    border-radius: 12px;
+    background: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--text-dark);
+    cursor: pointer;
+    transition: all 0.25s;
+    text-decoration: none;
+  }
+
+  .social-btn:hover {
+    border-color: var(--green-light);
+    background: #f5fff8;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+  }
+
+  /* Switch link */
+  .switch-text {
+    text-align: center;
+    font-size: 0.83rem;
+    color: var(--text-mid);
+    margin-top: 1.2rem;
+  }
+  .switch-text a {
+    color: var(--amber);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .switch-text a:hover { text-decoration: underline; }
+
+  /* Success toast */
+  .toast {
+    position: fixed;
+    bottom: 2rem; right: 2rem;
+    background: var(--green-deep);
+    color: white;
+    padding: 1rem 1.5rem;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-size: 0.88rem;
+    font-weight: 500;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    transform: translateY(20px);
+    opacity: 0;
+    transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
+    z-index: 100;
+    border-left: 4px solid var(--amber);
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* Password strength */
+  .strength-bar {
+    display: flex;
+    gap: 4px;
+    margin-top: 0.5rem;
+    display: none;
+  }
+  .strength-bar.show { display: flex; }
+  .strength-seg {
+    flex: 1; height: 3px;
+    border-radius: 2px;
+    background: #e0d8cc;
+    transition: background 0.3s;
+  }
+  .strength-label {
+    font-size: 0.72rem;
+    color: var(--text-mid);
+    margin-top: 0.3rem;
+    display: none;
+  }
+  .strength-label.show { display: block; }
+
+  /* Form sections */
+  .form-section { display: none; }
+  .form-section.active { display: block; }
+
+  /* Name row */
+  .name-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+
+  /* Role selector */
+  .role-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.7rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .role-card {
+    border: 1.5px solid #e0d8cc;
+    border-radius: 12px;
+    padding: 0.8rem;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.25s;
+    background: white;
+  }
+
+  .role-card:hover {
+    border-color: var(--green-light);
+    background: #f5fff8;
+  }
+
+  .role-card.selected {
+    border-color: var(--green-bright);
+    background: rgba(74,140,92,0.08);
+  }
+
+  .role-card .role-icon { font-size: 1.5rem; margin-bottom: 0.3rem; }
+  .role-card .role-name { font-size: 0.78rem; font-weight: 600; color: var(--text-dark); }
+
+  /* Back link */
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.82rem;
+    color: var(--text-mid);
+    text-decoration: none;
+    margin-bottom: 2rem;
+    transition: color 0.2s;
+  }
+  .back-link:hover { color: var(--green-bright); }
+
+  @media (max-width: 820px) {
+    .left-panel { display: none; }
+    .right-panel { width: 100%; padding: 2.5rem 2rem; }
+    .right-panel::before { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LEFT PANEL -->
+<div class="left-panel">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="ring ring-1"></div>
+  <div class="ring ring-2"></div>
+
+  <!-- SVG Field Scene -->
+  <div class="field-scene">
+    <svg viewBox="0 0 560 460" width="90%" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="rgba(125,186,138,0.15)"/>
+          <stop offset="100%" stop-color="transparent"/>
+        </radialGradient>
+        <linearGradient id="fieldG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#3a7a4a"/>
+          <stop offset="100%" stop-color="#1f4830"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Glow -->
+      <ellipse cx="280" cy="230" rx="260" ry="200" fill="url(#glow)"/>
+
+      <!-- Ground -->
+      <ellipse cx="280" cy="380" rx="300" ry="80" fill="url(#fieldG)" opacity="0.7"/>
+
+      <!-- Crop rows (perspective) -->
+      <g opacity="0.7">
+        <line x1="100" y1="420" x2="250" y2="300" stroke="rgba(125,186,138,0.25)" stroke-width="1.5"/>
+        <line x1="150" y1="420" x2="280" y2="300" stroke="rgba(125,186,138,0.25)" stroke-width="1.5"/>
+        <line x1="200" y1="420" x2="310" y2="300" stroke="rgba(125,186,138,0.25)" stroke-width="1.5"/>
+        <line x1="250" y1="420" x2="340" y2="300" stroke="rgba(125,186,138,0.25)" stroke-width="1.5"/>
+        <line x1="300" y1="420" x2="370" y2="300" stroke="rgba(125,186,138,0.25)" stroke-width="1.5"/>
+        <line x1="350" y1="420" x2="400" y2="300" stroke="rgba(125,186,138,0.25)" stroke-width="1.5"/>
+        <line x1="400" y1="420" x2="430" y2="300" stroke="rgba(125,186,138,0.25)" stroke-width="1.5"/>
+        <line x1="450" y1="420" x2="460" y2="300" stroke="rgba(125,186,138,0.25)" stroke-width="1.5"/>
+      </g>
+
+      <!-- Wheat stalks in rows -->
+      <g fill="#7dba8a">
+        <!-- Row 1 -->
+        <rect x="118" y="330" width="3" height="55" rx="1"/>
+        <ellipse cx="119.5" cy="323" rx="9" ry="14"/>
+        <rect x="160" y="328" width="3" height="57" rx="1"/>
+        <ellipse cx="161.5" cy="321" rx="9" ry="14"/>
+        <rect x="202" y="330" width="3" height="55" rx="1"/>
+        <ellipse cx="203.5" cy="323" rx="9" ry="14"/>
+        <rect x="244" y="328" width="3" height="57" rx="1"/>
+        <ellipse cx="245.5" cy="321" rx="9" ry="14"/>
+        <rect x="286" y="326" width="3" height="59" rx="1"/>
+        <ellipse cx="287.5" cy="319" rx="9" ry="14"/>
+        <rect x="328" y="328" width="3" height="57" rx="1"/>
+        <ellipse cx="329.5" cy="321" rx="9" ry="14"/>
+        <rect x="370" y="330" width="3" height="55" rx="1"/>
+        <ellipse cx="371.5" cy="323" rx="9" ry="14"/>
+        <rect x="412" y="332" width="3" height="53" rx="1"/>
+        <ellipse cx="413.5" cy="325" rx="9" ry="14"/>
+
+        <!-- Row 2 (smaller, further) -->
+        <g opacity="0.5" transform="translate(0,-50) scale(1,0.75)">
+          <rect x="138" y="330" width="2" height="40" rx="1"/>
+          <ellipse cx="139" cy="325" rx="6" ry="10"/>
+          <rect x="188" y="330" width="2" height="40" rx="1"/>
+          <ellipse cx="189" cy="325" rx="6" ry="10"/>
+          <rect x="238" y="330" width="2" height="40" rx="1"/>
+          <ellipse cx="239" cy="325" rx="6" ry="10"/>
+          <rect x="288" y="330" width="2" height="40" rx="1"/>
+          <ellipse cx="289" cy="325" rx="6" ry="10"/>
+          <rect x="338" y="330" width="2" height="40" rx="1"/>
+          <ellipse cx="339" cy="325" rx="6" ry="10"/>
+          <rect x="388" y="330" width="2" height="40" rx="1"/>
+          <ellipse cx="389" cy="325" rx="6" ry="10"/>
+        </g>
+      </g>
+
+      <!-- Sun -->
+      <circle cx="460" cy="90" r="50" fill="rgba(240,176,96,0.12)"/>
+      <circle cx="460" cy="90" r="32" fill="rgba(240,176,96,0.22)"/>
+      <circle cx="460" cy="90" r="20" fill="rgba(240,176,96,0.5)"/>
+
+      <!-- Sun rays -->
+      <g stroke="rgba(240,176,96,0.2)" stroke-width="1.5">
+        <line x1="460" y1="55" x2="460" y2="40"/>
+        <line x1="460" y1="125" x2="460" y2="140"/>
+        <line x1="425" y1="90" x2="410" y2="90"/>
+        <line x1="495" y1="90" x2="510" y2="90"/>
+        <line x1="435" y1="65" x2="425" y2="55"/>
+        <line x1="485" y1="115" x2="495" y2="125"/>
+        <line x1="485" y1="65" x2="495" y2="55"/>
+        <line x1="435" y1="115" x2="425" y2="125"/>
+      </g>
+
+      <!-- Drone -->
+      <g transform="translate(260,140)">
+        <rect x="-22" y="-4" width="44" height="8" rx="4" fill="rgba(255,255,255,0.85)"/>
+        <rect x="-4" y="4" width="8" height="12" rx="2" fill="rgba(255,255,255,0.5)"/>
+        <!-- propellers -->
+        <ellipse cx="-20" cy="-4" rx="14" ry="4" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1.5">
+          <animateTransform attributeName="transform" type="rotate" from="0 -20 -4" to="360 -20 -4" dur="0.4s" repeatCount="indefinite"/>
+        </ellipse>
+        <ellipse cx="20" cy="-4" rx="14" ry="4" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1.5">
+          <animateTransform attributeName="transform" type="rotate" from="360 20 -4" to="0 20 -4" dur="0.4s" repeatCount="indefinite"/>
+        </ellipse>
+        <circle cx="0" cy="0" r="4" fill="var(--amber)"/>
+        <!-- scanning beam -->
+        <polygon points="0,16 -30,110 30,110" fill="rgba(240,176,96,0.07)"/>
+        <line x1="0" y1="16" x2="-30" y2="110" stroke="rgba(240,176,96,0.2)" stroke-width="0.8" stroke-dasharray="4,4"/>
+        <line x1="0" y1="16" x2="30" y2="110" stroke="rgba(240,176,96,0.2)" stroke-width="0.8" stroke-dasharray="4,4"/>
+      </g>
+
+      <!-- Cloud 1 -->
+      <g fill="rgba(255,255,255,0.08)">
+        <ellipse cx="110" cy="70" rx="45" ry="22"/>
+        <ellipse cx="140" cy="63" rx="32" ry="20"/>
+        <ellipse cx="80"  cy="75" rx="28" ry="16"/>
+      </g>
+
+      <!-- Cloud 2 -->
+      <g fill="rgba(255,255,255,0.06)">
+        <ellipse cx="330" cy="100" rx="35" ry="16"/>
+        <ellipse cx="355" cy="95"  rx="25" ry="15"/>
+        <ellipse cx="308" cy="104" rx="22" ry="13"/>
+      </g>
+
+      <!-- Data overlay HUD -->
+      <rect x="22" y="18" width="145" height="72" rx="12" fill="rgba(0,0,0,0.4)" stroke="rgba(125,186,138,0.2)" stroke-width="1"/>
+      <text x="34" y="40"  font-family="monospace" font-size="10" fill="#7dba8a">● NDVI: 0.84 — Healthy</text>
+      <text x="34" y="56"  font-family="monospace" font-size="10" fill="#f0b060">● Moisture: 71%</text>
+      <text x="34" y="72"  font-family="monospace" font-size="10" fill="rgba(255,255,255,0.45)">Field B — Wheat · Live</text>
+
+      <!-- Horizon glow -->
+      <ellipse cx="280" cy="295" rx="200" ry="20" fill="rgba(125,186,138,0.08)"/>
+    </svg>
+  </div>
+
+  <!-- Floating stat pills -->
+  <div class="stat-cards">
+    <div class="stat-pill a">
+      <span class="emoji">🌱</span>
+      <div>
+        <div class="pill-val">91%</div>
+        <div class="pill-label">Crop Health</div>
+      </div>
+    </div>
+    <div class="stat-pill b">
+      <span class="emoji">💧</span>
+      <div>
+        <div class="pill-val">–38%</div>
+        <div class="pill-label">Water Usage</div>
+      </div>
+    </div>
+    <div class="stat-pill c">
+      <span class="emoji">📊</span>
+      <div>
+        <div class="pill-val">4.2×</div>
+        <div class="pill-label">Yield Growth</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom quote -->
+  <div class="left-copy">
+    <blockquote>
+      "Technology that speaks the <em>language of the soil.</em>"
+    </blockquote>
+    <cite>— AgroCare, Cultivating Tomorrow</cite>
+  </div>
+</div>
+
+<!-- RIGHT PANEL -->
+<div class="right-panel">
+  <div class="form-inner">
+
+    <!-- Logo -->
+    <a href="agrocare.html" class="logo">
+      <div class="logo-icon"><span>🌿</span></div>
+      <div class="logo-text">Agro<span>Care</span></div>
+    </a>
+
+    <!-- Sign In Section -->
+    <div class="form-section active" id="signin-section">
+
+      <h1 class="form-heading">Welcome <em>back,</em><br>Farmer.</h1>
+      <p class="form-sub">Sign in to your dashboard and check on your crops.</p>
+
+      <!-- Tabs -->
+      <div class="auth-tabs" id="authTabs">
+        <div class="tab-indicator"></div>
+        <button class="tab-btn active" onclick="switchTab('signin')">Sign In</button>
+        <button class="tab-btn" onclick="switchTab('signup')">Register</button>
+      </div>
+
+      <!-- Social -->
+      <div class="social-row">
+        <a href="#" class="social-btn" onclick="return false;">
+          <svg width="16" height="16" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+          Google
+        </a>
+        <a href="#" class="social-btn" onclick="return false;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#1877F2"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+          Facebook
+        </a>
+      </div>
+
+      <div class="divider">or continue with email</div>
+
+      <!-- Login Form -->
+      <div class="form-group" style="animation-delay:0.1s">
+        <label>Phone / Email</label>
+        <div class="input-wrap">
+          <span class="input-icon">📱</span>
+          <input type="text" id="loginId" placeholder="98765 43210 or name@email.com">
+        </div>
+        <p class="field-hint" id="loginId-hint">Please enter your phone or email.</p>
+      </div>
+
+      <div class="form-group" style="animation-delay:0.2s">
+        <label>Password</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔒</span>
+          <input type="password" id="loginPass" placeholder="Enter your password">
+          <button class="eye-toggle" onclick="togglePass('loginPass', this)" type="button">👁️</button>
+        </div>
+        <p class="field-hint" id="loginPass-hint">Password is required.</p>
+      </div>
+
+      <div class="forgot-row">
+        <a href="#" class="forgot-link" onclick="showForgot(); return false;">Forgot password?</a>
+      </div>
+
+      <div class="remember-row">
+        <div class="custom-check" id="rememberChk" onclick="toggleCheck(this)"></div>
+        <span class="remember-label" onclick="toggleCheck(document.getElementById('rememberChk'))">Keep me signed in</span>
+      </div>
+
+      <button class="btn-submit" id="loginBtn" onclick="handleLogin()">
+        <div class="spinner"></div>
+        <span class="btn-text">Sign In to Dashboard →</span>
+      </button>
+
+      <p class="switch-text">New to AgroCare? <a href="#" onclick="switchTab('signup'); return false;">Create free account</a></p>
+    </div>
+
+    <!-- Sign Up Section -->
+    <div class="form-section" id="signup-section">
+
+      <h1 class="form-heading">Join <em>AgroCare</em><br>today.</h1>
+      <p class="form-sub">Free for the first 3 months. No credit card needed.</p>
+
+      <!-- Tabs -->
+      <div class="auth-tabs signup-active" id="authTabsReg">
+        <div class="tab-indicator"></div>
+        <button class="tab-btn" onclick="switchTab('signin')">Sign In</button>
+        <button class="tab-btn active" onclick="switchTab('signup')">Register</button>
+      </div>
+
+      <!-- Role -->
+      <div class="form-group" style="animation-delay:0s">
+        <label>I am a</label>
+        <div class="role-grid">
+          <div class="role-card selected" onclick="selectRole(this)">
+            <div class="role-icon">👨‍🌾</div>
+            <div class="role-name">Farmer</div>
+          </div>
+          <div class="role-card" onclick="selectRole(this)">
+            <div class="role-icon">🏢</div>
+            <div class="role-name">Agri-Business</div>
+          </div>
+          <div class="role-card" onclick="selectRole(this)">
+            <div class="role-icon">🔬</div>
+            <div class="role-name">Agronomist</div>
+          </div>
+          <div class="role-card" onclick="selectRole(this)">
+            <div class="role-icon">🌐</div>
+            <div class="role-name">NGO / Govt</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="name-row">
+        <div class="form-group" style="animation-delay:0.05s">
+          <label>First Name</label>
+          <div class="input-wrap">
+            <span class="input-icon">👤</span>
+            <input type="text" id="regFirst" placeholder="Ramesh">
+          </div>
+        </div>
+        <div class="form-group" style="animation-delay:0.1s">
+          <label>Last Name</label>
+          <div class="input-wrap">
+            <span class="input-icon">👤</span>
+            <input type="text" id="regLast" placeholder="Patel">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group" style="animation-delay:0.15s">
+        <label>Phone (WhatsApp preferred)</label>
+        <div class="input-wrap">
+          <span class="input-icon">📱</span>
+          <input type="tel" id="regPhone" placeholder="+91 98765 43210">
+        </div>
+        <p class="field-hint" id="regPhone-hint">Enter a valid phone number.</p>
+      </div>
+
+      <div class="form-group" style="animation-delay:0.2s">
+        <label>State</label>
+        <div class="input-wrap">
+          <span class="input-icon">📍</span>
+          <select id="regState">
+            <option value="">Select your state</option>
+            <option>Andhra Pradesh</option><option>Bihar</option><option>Chhattisgarh</option>
+            <option>Gujarat</option><option>Haryana</option><option>Karnataka</option>
+            <option>Kerala</option><option>Madhya Pradesh</option><option>Maharashtra</option>
+            <option>Odisha</option><option>Punjab</option><option>Rajasthan</option>
+            <option>Tamil Nadu</option><option>Telangana</option><option>Uttar Pradesh</option>
+            <option>Uttarakhand</option><option>West Bengal</option><option>Other</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group" style="animation-delay:0.25s">
+        <label>Create Password</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔒</span>
+          <input type="password" id="regPass" placeholder="Min. 8 characters" oninput="checkStrength(this)">
+          <button class="eye-toggle" onclick="togglePass('regPass', this)" type="button">👁️</button>
+        </div>
+        <div class="strength-bar" id="strengthBar">
+          <div class="strength-seg" id="s1"></div>
+          <div class="strength-seg" id="s2"></div>
+          <div class="strength-seg" id="s3"></div>
+          <div class="strength-seg" id="s4"></div>
+        </div>
+        <p class="strength-label" id="strengthLabel"></p>
+      </div>
+
+      <button class="btn-submit" id="regBtn" onclick="handleRegister()" style="margin-top:0.5rem;">
+        <div class="spinner"></div>
+        <span class="btn-text">Create My Account 🌱</span>
+      </button>
+
+      <p class="switch-text">Already registered? <a href="#" onclick="switchTab('signin'); return false;">Sign in here</a></p>
+    </div>
+
+    <!-- Forgot Password Section -->
+    <div class="form-section" id="forgot-section">
+      <a href="#" class="back-link" onclick="showSection('signin-section'); return false;">← Back to Sign In</a>
+      <h1 class="form-heading">Reset your <em>password.</em></h1>
+      <p class="form-sub">We'll send an OTP to your registered phone number.</p>
+
+      <div class="form-group" style="margin-top:1.5rem;">
+        <label>Phone / Email</label>
+        <div class="input-wrap">
+          <span class="input-icon">📱</span>
+          <input type="text" id="forgotId" placeholder="Your registered phone or email">
+        </div>
+      </div>
+
+      <button class="btn-submit" onclick="handleForgot()" style="margin-top:0.5rem;">
+        <div class="spinner"></div>
+        <span class="btn-text">Send Reset OTP →</span>
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <span>✅</span>
+  <span id="toastMsg">Welcome back!</span>
+</div>
+
+<script>
+  function switchTab(tab) {
+    if (tab === 'signin') {
+      showSection('signin-section');
+    } else {
+      showSection('signup-section');
+    }
+  }
+
+  function showSection(id) {
+    document.querySelectorAll('.form-section').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    // Re-trigger animations
+    document.querySelectorAll('#' + id + ' .form-group').forEach((el, i) => {
+      el.style.animation = 'none';
+      el.offsetHeight;
+      el.style.animation = `fadeUp 0.5s ${i * 0.06}s ease both`;
+    });
+  }
+
+  function showForgot() { showSection('forgot-section'); }
+
+  function togglePass(id, btn) {
+    const inp = document.getElementById(id);
+    if (inp.type === 'password') {
+      inp.type = 'text';
+      btn.textContent = '🙈';
+    } else {
+      inp.type = 'password';
+      btn.textContent = '👁️';
+    }
+  }
+
+  function toggleCheck(el) {
+    el.classList.toggle('checked');
+    el.textContent = el.classList.contains('checked') ? '✓' : '';
+  }
+
+  function selectRole(card) {
+    document.querySelectorAll('.role-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+  }
+
+  function checkStrength(inp) {
+    const val = inp.value;
+    const bar = document.getElementById('strengthBar');
+    const label = document.getElementById('strengthLabel');
+    bar.classList.toggle('show', val.length > 0);
+    label.classList.toggle('show', val.length > 0);
+
+    let score = 0;
+    if (val.length >= 8) score++;
+    if (/[A-Z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^a-zA-Z0-9]/.test(val)) score++;
+
+    const colors = ['#e05555','#f0b060','#f0b060','#7dba8a','#4a8c5c'];
+    const labels = ['','Weak','Fair','Good','Strong 💪'];
+    for (let i = 1; i <= 4; i++) {
+      document.getElementById('s'+i).style.background = i <= score ? colors[score] : '#e0d8cc';
+    }
+    label.textContent = labels[score] || '';
+    label.style.color = colors[score];
+  }
+
+  function showToast(msg, icon = '✅') {
+    const t = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    t.querySelector('span').textContent = icon;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  function simulateLoad(btnId, delay, callback) {
+    const btn = document.getElementById(btnId);
+    btn.classList.add('loading');
+    setTimeout(() => {
+      btn.classList.remove('loading');
+      callback();
+    }, delay);
+  }
+
+  function handleLogin() {
+    const id = document.getElementById('loginId').value.trim();
+    const pass = document.getElementById('loginPass').value.trim();
+    let ok = true;
+
+    const idHint = document.getElementById('loginId-hint');
+    const passHint = document.getElementById('loginPass-hint');
+    const idInp = document.getElementById('loginId');
+    const passInp = document.getElementById('loginPass');
+
+    idHint.classList.remove('show'); idInp.classList.remove('error');
+    passHint.classList.remove('show'); passInp.classList.remove('error');
+
+    if (!id) { idHint.classList.add('show'); idInp.classList.add('error'); ok = false; }
+    if (!pass) { passHint.classList.add('show'); passInp.classList.add('error'); ok = false; }
+    if (!ok) return;
+
+    simulateLoad('loginBtn', 1800, () => {
+      showToast('Welcome back! Redirecting to your dashboard…', '🌾');
+      setTimeout(() => {
+        document.getElementById('loginId').classList.add('success');
+        document.getElementById('loginPass').classList.add('success');
+      }, 200);
+    });
+  }
+
+  function handleRegister() {
+    const phone = document.getElementById('regPhone').value.trim();
+    const hint = document.getElementById('regPhone-hint');
+    const inp = document.getElementById('regPhone');
+    hint.classList.remove('show'); inp.classList.remove('error');
+
+    if (!phone) { hint.classList.add('show'); inp.classList.add('error'); return; }
+
+    simulateLoad('regBtn', 2000, () => {
+      showToast('Account created! Check your WhatsApp for OTP.', '🌱');
+    });
+  }
+
+  function handleForgot() {
+    showToast('OTP sent to your registered number!', '📱');
+  }
+</script>
+</body>
+</html>
