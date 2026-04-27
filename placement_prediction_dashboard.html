@@ -1,0 +1,483 @@
+
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font-sans);background:#0f1117;color:#e2e8f0}
+  .app{display:flex;min-height:100vh;background:#0f1117}
+  .sidebar{width:220px;min-width:220px;background:#16192a;border-right:0.5px solid #2a2d3e;padding:1.5rem 0;display:flex;flex-direction:column;gap:4px}
+  .logo{padding:0 1.25rem 1.5rem;font-size:15px;font-weight:500;color:#a78bfa;letter-spacing:-0.3px}
+  .logo span{display:block;font-size:11px;color:#6b7280;font-weight:400;margin-top:2px}
+  .nav-item{padding:9px 1.25rem;font-size:13px;color:#9ca3af;cursor:pointer;display:flex;align-items:center;gap:10px;border-left:2.5px solid transparent;transition:all 0.15s}
+  .nav-item.active{color:#a78bfa;background:#1e1b38;border-left-color:#a78bfa}
+  .nav-item:hover:not(.active){color:#d1d5db;background:#1a1d2e}
+  .nav-icon{width:14px;height:14px;opacity:0.7}
+  .main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+  .topbar{padding:1rem 1.5rem;border-bottom:0.5px solid #2a2d3e;background:#13151f;display:flex;align-items:center;justify-content:space-between}
+  .topbar-title{font-size:15px;font-weight:500;color:#e2e8f0}
+  .topbar-sub{font-size:12px;color:#6b7280;margin-top:2px}
+  .badge{font-size:11px;padding:3px 10px;border-radius:20px;background:#1e1b38;color:#a78bfa;border:0.5px solid #3730a3}
+  .content{flex:1;padding:1.5rem;overflow-y:auto;background:#0f1117}
+  .section{display:none}
+  .section.active{display:block}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:1.25rem}
+  .card{background:#16192a;border:0.5px solid #2a2d3e;border-radius:12px;padding:1.25rem}
+  .metric-card{background:#1a1d2e;border:0.5px solid #2a2d3e;border-radius:10px;padding:1rem}
+  .metric-label{font-size:11px;color:#6b7280;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px}
+  .metric-value{font-size:22px;font-weight:500;color:#e2e8f0}
+  .metric-sub{font-size:11px;color:#6b7280;margin-top:4px}
+  .metric-up{color:#34d399}
+  .metric-down{color:#f87171}
+  .section-title{font-size:14px;font-weight:500;color:#d1d5db;margin-bottom:1rem}
+  label{display:block;font-size:12px;color:#9ca3af;margin-bottom:5px}
+  input[type=text],input[type=number],select{width:100%;background:#1a1d2e;border:0.5px solid #2a2d3e;border-radius:8px;color:#e2e8f0;padding:9px 12px;font-size:13px;outline:none}
+  input[type=text]:focus,input[type=number]:focus,select:focus{border-color:#7c3aed}
+  select option{background:#1a1d2e}
+  input[type=range]{width:100%;accent-color:#7c3aed}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+  .btn-primary{background:#7c3aed;color:#fff;border:none;border-radius:8px;padding:10px 20px;font-size:13px;font-weight:500;cursor:pointer;width:100%;margin-top:4px}
+  .btn-primary:hover{background:#6d28d9}
+  .result-box{background:#1a1d2e;border:0.5px solid #2a2d3e;border-radius:10px;padding:1.25rem;margin-top:1rem;display:none}
+  .result-score{font-size:42px;font-weight:500;text-align:center;margin:12px 0 4px}
+  .result-label{text-align:center;font-size:13px;color:#9ca3af}
+  .result-verdict{text-align:center;font-size:14px;font-weight:500;margin-top:8px;padding:6px 16px;border-radius:20px;display:inline-block}
+  .result-center{text-align:center}
+  .bar-wrap{margin:8px 0}
+  .bar-label{display:flex;justify-content:space-between;font-size:11px;color:#9ca3af;margin-bottom:4px}
+  .bar-bg{background:#2a2d3e;border-radius:4px;height:6px}
+  .bar-fill{height:6px;border-radius:4px;transition:width 0.6s ease}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  thead th{padding:8px 12px;text-align:left;color:#6b7280;font-weight:500;border-bottom:0.5px solid #2a2d3e;font-size:11px;text-transform:uppercase;letter-spacing:0.4px}
+  tbody td{padding:10px 12px;color:#d1d5db;border-bottom:0.5px solid #1e2030}
+  tbody tr:hover{background:#1a1d2e}
+  .pill{display:inline-block;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:500}
+  .pill-green{background:#064e3b;color:#34d399}
+  .pill-red{background:#450a0a;color:#f87171}
+  .pill-amber{background:#451a03;color:#fbbf24}
+  .chart-wrap{position:relative;width:100%;height:220px}
+  .donut-wrap{position:relative;width:100%;height:200px}
+  .tab-row{display:flex;gap:4px;margin-bottom:1.25rem}
+  .tab{padding:6px 14px;font-size:12px;border-radius:6px;cursor:pointer;color:#9ca3af;border:0.5px solid transparent}
+  .tab.on{background:#1e1b38;color:#a78bfa;border-color:#3730a3}
+  .tab:hover:not(.on){background:#1a1d2e;color:#d1d5db}
+  .legend-row{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:10px;font-size:12px;color:#9ca3af}
+  .legend-dot{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:4px;vertical-align:middle}
+</style>
+
+<div class="app">
+  <div class="sidebar">
+    <div class="logo">PlaceIQ <span>Placement Intelligence</span></div>
+    <div class="nav-item active" onclick="switchSection('predict',this)">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 1.5"/></svg>
+      Predict
+    </div>
+    <div class="nav-item" onclick="switchSection('analytics',this)">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="9" width="3" height="5" rx="1"/><rect x="6.5" y="6" width="3" height="8" rx="1"/><rect x="11" y="3" width="3" height="11" rx="1"/></svg>
+      Analytics
+    </div>
+    <div class="nav-item" onclick="switchSection('records',this)">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="12" height="12" rx="2"/><line x1="5" y1="6" x2="11" y2="6"/><line x1="5" y1="9" x2="11" y2="9"/></svg>
+      Records
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title">Placement Prediction System</div>
+        <div class="topbar-sub">AI-powered student placement forecast</div>
+      </div>
+      <div class="badge">Batch 2025</div>
+    </div>
+
+    <div class="content">
+
+      <!-- PREDICT SECTION -->
+      <div class="section active" id="sec-predict">
+        <div class="grid2">
+          <div class="card">
+            <div class="section-title">Student Profile Input</div>
+            <div class="form-grid">
+              <div>
+                <label>Full Name</label>
+                <input type="text" id="f-name" placeholder="e.g. Rahul Sharma">
+              </div>
+              <div>
+                <label>Department</label>
+                <select id="f-dept">
+                  <option>Computer Science</option>
+                  <option>Information Technology</option>
+                  <option>Electronics</option>
+                  <option>Mechanical</option>
+                  <option>Civil</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div>
+                <label>CGPA (0 – 10)</label>
+                <input type="number" id="f-cgpa" min="0" max="10" step="0.1" placeholder="e.g. 8.2">
+              </div>
+              <div>
+                <label>Aptitude Score (0 – 100)</label>
+                <input type="number" id="f-apt" min="0" max="100" placeholder="e.g. 75">
+              </div>
+            </div>
+            <div style="margin-bottom:12px">
+              <label>Internship Experience</label>
+              <select id="f-intern">
+                <option value="0">No internship</option>
+                <option value="1">1 internship</option>
+                <option value="2">2 internships</option>
+                <option value="3">3+ internships</option>
+              </select>
+            </div>
+            <div style="margin-bottom:12px">
+              <label>Certifications / Skills</label>
+              <select id="f-skills">
+                <option value="0">No certifications</option>
+                <option value="1">1 – 2 certifications</option>
+                <option value="2">3 – 5 certifications</option>
+                <option value="3">6+ certifications</option>
+              </select>
+            </div>
+            <div style="margin-bottom:16px">
+              <label>Communication Score: <span id="comm-val">65</span> / 100</label>
+              <input type="range" min="0" max="100" value="65" id="f-comm" oninput="document.getElementById('comm-val').textContent=this.value">
+            </div>
+            <button class="btn-primary" onclick="predict()">Run Placement Prediction ↗</button>
+
+            <div class="result-box" id="result-box">
+              <div id="result-score" class="result-score"></div>
+              <div class="result-label">Placement Probability Score</div>
+              <div class="result-center" style="margin-top:8px"><span id="result-verdict" class="result-verdict"></span></div>
+              <div style="margin-top:16px">
+                <div class="bar-wrap">
+                  <div class="bar-label"><span>CGPA Contribution</span><span id="b-cgpa">0%</span></div>
+                  <div class="bar-bg"><div class="bar-fill" id="bf-cgpa" style="background:#a78bfa;width:0%"></div></div>
+                </div>
+                <div class="bar-wrap">
+                  <div class="bar-label"><span>Aptitude</span><span id="b-apt">0%</span></div>
+                  <div class="bar-bg"><div class="bar-fill" id="bf-apt" style="background:#34d399;width:0%"></div></div>
+                </div>
+                <div class="bar-wrap">
+                  <div class="bar-label"><span>Internship</span><span id="b-int">0%</span></div>
+                  <div class="bar-bg"><div class="bar-fill" id="bf-int" style="background:#60a5fa;width:0%"></div></div>
+                </div>
+                <div class="bar-wrap">
+                  <div class="bar-label"><span>Skills & Certs</span><span id="b-ski">0%</span></div>
+                  <div class="bar-bg"><div class="bar-fill" id="bf-ski" style="background:#fbbf24;width:0%"></div></div>
+                </div>
+                <div class="bar-wrap">
+                  <div class="bar-label"><span>Communication</span><span id="b-com">0%</span></div>
+                  <div class="bar-bg"><div class="bar-fill" id="bf-com" style="background:#f472b6;width:0%"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-title">Prediction Overview</div>
+            <div class="grid4" style="grid-template-columns:1fr 1fr">
+              <div class="metric-card">
+                <div class="metric-label">Avg Placement Rate</div>
+                <div class="metric-value">74<span style="font-size:16px">%</span></div>
+                <div class="metric-sub metric-up">↑ 6% from last year</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">Avg CGPA (batch)</div>
+                <div class="metric-value">7.8</div>
+                <div class="metric-sub metric-up">↑ 0.3 pts</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">Avg Package</div>
+                <div class="metric-value">6.4<span style="font-size:14px"> LPA</span></div>
+                <div class="metric-sub metric-up">↑ 0.8 LPA</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">Students Assessed</div>
+                <div class="metric-value">342</div>
+                <div class="metric-sub" style="color:#6b7280">This session</div>
+              </div>
+            </div>
+            <div style="margin-top:8px">
+              <div class="section-title" style="margin-bottom:10px">Score Breakdown Guide</div>
+              <div style="font-size:12px;color:#9ca3af;line-height:2">
+                <div style="display:flex;justify-content:space-between;border-bottom:0.5px solid #2a2d3e;padding:4px 0"><span>80 – 100</span><span class="pill pill-green">Highly Likely Placed</span></div>
+                <div style="display:flex;justify-content:space-between;border-bottom:0.5px solid #2a2d3e;padding:4px 0"><span>60 – 79</span><span class="pill pill-amber">Moderate Chance</span></div>
+                <div style="display:flex;justify-content:space-between;padding:4px 0"><span>Below 60</span><span class="pill pill-red">Needs Improvement</span></div>
+              </div>
+            </div>
+            <div style="margin-top:1.5rem">
+              <div class="section-title" style="margin-bottom:10px">Factor Weightage</div>
+              <div class="bar-wrap">
+                <div class="bar-label"><span>CGPA / Grades</span><span>30%</span></div>
+                <div class="bar-bg"><div class="bar-fill" style="background:#a78bfa;width:30%"></div></div>
+              </div>
+              <div class="bar-wrap">
+                <div class="bar-label"><span>Aptitude Score</span><span>25%</span></div>
+                <div class="bar-bg"><div class="bar-fill" style="background:#34d399;width:25%"></div></div>
+              </div>
+              <div class="bar-wrap">
+                <div class="bar-label"><span>Internship</span><span>20%</span></div>
+                <div class="bar-bg"><div class="bar-fill" style="background:#60a5fa;width:20%"></div></div>
+              </div>
+              <div class="bar-wrap">
+                <div class="bar-label"><span>Skills & Certs</span><span>15%</span></div>
+                <div class="bar-bg"><div class="bar-fill" style="background:#fbbf24;width:15%"></div></div>
+              </div>
+              <div class="bar-wrap">
+                <div class="bar-label"><span>Communication</span><span>10%</span></div>
+                <div class="bar-bg"><div class="bar-fill" style="background:#f472b6;width:10%"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ANALYTICS SECTION -->
+      <div class="section" id="sec-analytics">
+        <div class="grid4">
+          <div class="metric-card">
+            <div class="metric-label">Total Students</div>
+            <div class="metric-value">342</div>
+            <div class="metric-sub metric-up">↑ 28 from prev batch</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Placed</div>
+            <div class="metric-value">253</div>
+            <div class="metric-sub metric-up">74% placement rate</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Top Package</div>
+            <div class="metric-value">42 <span style="font-size:14px">LPA</span></div>
+            <div class="metric-sub" style="color:#6b7280">Amazon, Google</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Avg Package</div>
+            <div class="metric-value">6.4 <span style="font-size:14px">LPA</span></div>
+            <div class="metric-sub metric-up">↑ 0.8 from last yr</div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card">
+            <div class="section-title">Placement Rate by Department</div>
+            <div class="legend-row">
+              <span><span class="legend-dot" style="background:#a78bfa"></span>Placed</span>
+              <span><span class="legend-dot" style="background:#374151"></span>Not placed</span>
+            </div>
+            <div class="chart-wrap"><canvas id="deptChart"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="section-title">CGPA vs Placement Outcome</div>
+            <div class="legend-row">
+              <span><span class="legend-dot" style="background:#34d399"></span>Placed</span>
+              <span><span class="legend-dot" style="background:#f87171"></span>Not placed</span>
+            </div>
+            <div class="chart-wrap"><canvas id="cgpaChart"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="section-title">Prediction Score Distribution</div>
+            <div class="chart-wrap"><canvas id="distChart"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="section-title">Factor Impact on Placement</div>
+            <div class="chart-wrap"><canvas id="radarChart"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECORDS SECTION -->
+      <div class="section" id="sec-records">
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+            <div class="section-title" style="margin-bottom:0">Student Records</div>
+            <div style="display:flex;gap:8px">
+              <input type="text" id="search-input" placeholder="Search student..." style="width:180px;padding:6px 10px;font-size:12px" oninput="filterTable()">
+              <select id="filter-status" style="width:130px;padding:6px 10px;font-size:12px" onchange="filterTable()">
+                <option value="">All Status</option>
+                <option value="Placed">Placed</option>
+                <option value="At Risk">At Risk</option>
+                <option value="Likely">Likely</option>
+              </select>
+            </div>
+          </div>
+          <table id="records-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Dept</th>
+                <th>CGPA</th>
+                <th>Aptitude</th>
+                <th>Internships</th>
+                <th>Score</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="records-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const records = [
+  {name:'Aditya Verma',dept:'CSE',cgpa:9.1,apt:88,intern:2,skills:3,comm:80},
+  {name:'Priya Singh',dept:'IT',cgpa:8.5,apt:76,intern:1,skills:2,comm:72},
+  {name:'Rahul Gupta',dept:'ECE',cgpa:7.2,apt:60,intern:1,skills:1,comm:55},
+  {name:'Sneha Patel',dept:'CSE',cgpa:9.4,apt:92,intern:3,skills:3,comm:90},
+  {name:'Karan Mehta',dept:'Mech',cgpa:6.8,apt:50,intern:0,skills:0,comm:40},
+  {name:'Anjali Nair',dept:'IT',cgpa:8.0,apt:70,intern:2,skills:2,comm:68},
+  {name:'Vikram Rao',dept:'Civil',cgpa:6.5,apt:45,intern:0,skills:1,comm:38},
+  {name:'Neha Joshi',dept:'CSE',cgpa:8.8,apt:83,intern:2,skills:3,comm:85},
+  {name:'Arjun Kumar',dept:'ECE',cgpa:7.6,apt:68,intern:1,skills:1,comm:60},
+  {name:'Divya Sharma',dept:'IT',cgpa:9.0,apt:90,intern:3,skills:3,comm:88},
+];
+
+function calcScore(r){
+  const cgpa = Math.min((r.cgpa/10)*100,100)*0.30;
+  const apt = r.apt*0.25;
+  const intern = (r.intern/3)*100*0.20;
+  const skills = (r.skills/3)*100*0.15;
+  const comm = (r.comm/100)*100*0.10;
+  return Math.round(cgpa+apt+intern+skills+comm);
+}
+
+function getStatus(score){
+  if(score>=80) return 'Placed';
+  if(score>=60) return 'Likely';
+  return 'At Risk';
+}
+
+function pillClass(s){
+  if(s==='Placed') return 'pill-green';
+  if(s==='Likely') return 'pill-amber';
+  return 'pill-red';
+}
+
+function switchSection(id,el){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  el.classList.add('active');
+  if(id==='analytics') setTimeout(initCharts,50);
+  if(id==='records') renderTable(records);
+}
+
+function predict(){
+  const cgpa = parseFloat(document.getElementById('f-cgpa').value)||0;
+  const apt = parseFloat(document.getElementById('f-apt').value)||0;
+  const intern = parseInt(document.getElementById('f-intern').value)||0;
+  const skills = parseInt(document.getElementById('f-skills').value)||0;
+  const comm = parseInt(document.getElementById('f-comm').value)||0;
+
+  const cg = Math.min((cgpa/10)*100,100)*0.30;
+  const ap = apt*0.25;
+  const it = (intern/3)*100*0.20;
+  const sk = (skills/3)*100*0.15;
+  const co = (comm/100)*100*0.10;
+  const total = Math.round(cg+ap+it+sk+co);
+
+  const box = document.getElementById('result-box');
+  box.style.display='block';
+  document.getElementById('result-score').textContent=total+'%';
+
+  const status = getStatus(total);
+  const vEl = document.getElementById('result-verdict');
+  vEl.textContent = status==='Placed'?'Highly Likely Placed':status==='Likely'?'Moderate Chance':'Needs Improvement';
+  vEl.className='result-verdict '+(status==='Placed'?'pill-green':status==='Likely'?'pill-amber':'pill-red');
+  document.getElementById('result-score').style.color = status==='Placed'?'#34d399':status==='Likely'?'#fbbf24':'#f87171';
+
+  const set=(id,bid,val)=>{
+    document.getElementById(id).textContent=val+'%';
+    document.getElementById(bid).style.width=val+'%';
+  };
+  set('b-cgpa','bf-cgpa',Math.round(cg));
+  set('b-apt','bf-apt',Math.round(ap));
+  set('b-int','bf-int',Math.round(it));
+  set('b-ski','bf-ski',Math.round(sk));
+  set('b-com','bf-com',Math.round(co));
+}
+
+let chartsInit=false;
+function initCharts(){
+  if(chartsInit)return;
+  chartsInit=true;
+
+  new Chart(document.getElementById('deptChart'),{
+    type:'bar',
+    data:{
+      labels:['CSE','IT','ECE','Mech','Civil'],
+      datasets:[
+        {label:'Placed',data:[87,76,65,48,40],backgroundColor:'#a78bfa',borderRadius:4,barThickness:18},
+        {label:'Not placed',data:[13,24,35,52,60],backgroundColor:'#374151',borderRadius:4,barThickness:18}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{stacked:true,grid:{color:'#1e2030'},ticks:{color:'#6b7280',font:{size:11}}},y:{stacked:true,max:100,grid:{color:'#1e2030'},ticks:{color:'#6b7280',font:{size:11},callback:v=>v+'%'}}}}
+  });
+
+  new Chart(document.getElementById('cgpaChart'),{
+    type:'bar',
+    data:{
+      labels:['<6','6–6.9','7–7.9','8–8.9','9–10'],
+      datasets:[
+        {label:'Placed',data:[12,38,68,85,94],backgroundColor:'#34d399',borderRadius:4,barThickness:18},
+        {label:'Not placed',data:[88,62,32,15,6],backgroundColor:'#f87171',borderRadius:4,barThickness:18}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{stacked:true,grid:{color:'#1e2030'},ticks:{color:'#6b7280',font:{size:11}}},y:{stacked:true,max:100,grid:{color:'#1e2030'},ticks:{color:'#6b7280',font:{size:11},callback:v=>v+'%'}}}}
+  });
+
+  new Chart(document.getElementById('distChart'),{
+    type:'bar',
+    data:{
+      labels:['0–19','20–39','40–59','60–74','75–89','90–100'],
+      datasets:[{data:[4,12,52,98,124,52],backgroundColor:['#f87171','#f87171','#fbbf24','#fbbf24','#34d399','#34d399'],borderRadius:4,barThickness:28}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'#1e2030'},ticks:{color:'#6b7280',font:{size:11}}},y:{grid:{color:'#1e2030'},ticks:{color:'#6b7280',font:{size:11}}}}}
+  });
+
+  new Chart(document.getElementById('radarChart'),{
+    type:'radar',
+    data:{
+      labels:['CGPA','Aptitude','Internship','Skills','Communication'],
+      datasets:[
+        {label:'Placed',data:[85,82,78,75,72],backgroundColor:'rgba(167,139,250,0.15)',borderColor:'#a78bfa',pointBackgroundColor:'#a78bfa',borderWidth:2},
+        {label:'Not placed',data:[55,48,30,28,35],backgroundColor:'rgba(248,113,113,0.1)',borderColor:'#f87171',pointBackgroundColor:'#f87171',borderWidth:2}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{r:{backgroundColor:'#16192a',grid:{color:'#2a2d3e'},angleLines:{color:'#2a2d3e'},pointLabels:{color:'#9ca3af',font:{size:11}},ticks:{display:false}}}}
+  });
+}
+
+function renderTable(data){
+  const body=document.getElementById('records-body');
+  body.innerHTML=data.map(r=>{
+    const sc=calcScore(r);
+    const st=getStatus(sc);
+    return `<tr>
+      <td style="font-weight:500;color:#e2e8f0">${r.name}</td>
+      <td>${r.dept}</td>
+      <td>${r.cgpa.toFixed(1)}</td>
+      <td>${r.apt}</td>
+      <td>${r.intern}</td>
+      <td style="font-weight:500;color:${st==='Placed'?'#34d399':st==='Likely'?'#fbbf24':'#f87171'}">${sc}%</td>
+      <td><span class="pill ${pillClass(st)}">${st}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function filterTable(){
+  const q=document.getElementById('search-input').value.toLowerCase();
+  const s=document.getElementById('filter-status').value;
+  const filtered=records.filter(r=>{
+    const sc=calcScore(r);
+    const st=getStatus(sc);
+    return r.name.toLowerCase().includes(q)&&(s===''||st===s);
+  });
+  renderTable(filtered);
+}
+</script>
