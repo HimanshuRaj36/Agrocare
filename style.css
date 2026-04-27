@@ -1,0 +1,74 @@
+/* =========================
+    AGROCARE CUSTOM CSS
+   ========================= */
+
+/* Smooth scrolling */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Navbar shadow effect on scroll */
+header.sticky-header {
+    transition: all 0.3s ease;
+}
+header.sticky-header.scrolled {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+/* Hover animation for cards */
+.card-hover {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.card-hover:hover {
+    transform: translateY(-6px);
+    box-shadow: 0px 10px 25px rgba(0,0,0,0.15);
+}
+
+/* Smooth button animations */
+.btn-animate {
+    transition: transform 0.2s ease;
+}
+.btn-animate:hover {
+    transform: scale(1.05);
+}
+
+/* Footer input focus */
+.footer-input:focus {
+    outline: none;
+    border: 2px solid #8bc34a;
+}
+
+/* Mobile menu button animation */
+.mobile-menu-btn:active {
+    transform: scale(0.9);
+}
+
+/* Contact form styles */
+form input,
+form textarea {
+    transition: all 0.3s ease;
+}
+form input:focus,
+form textarea:focus {
+    border-color: #2d5016;
+    box-shadow: 0px 0px 6px rgba(45, 80, 22, 0.3);
+}
+
+/* Image smooth corners */
+img {
+    border-radius: 8px;
+}
+
+/* Section fade-in effect */
+.fade-in {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeInUp 0.9s ease forwards;
+}
+
+@keyframes fadeInUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
